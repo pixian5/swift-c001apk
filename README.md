@@ -22,6 +22,18 @@
 
 本项目参考并融合了 [TG-Twilight/c001apk](https://github.com/TG-Twilight/c001apk)、[frisk1127/c001apk-Revived](https://github.com/frisk1127/c001apk-Revived)、[daimiaopeng/coolapk-desktop](https://github.com/daimiaopeng/coolapk-desktop) 以及 [Mora-han/coolapk-for-mac](https://github.com/Mora-han/coolapk-for-mac) 等优秀开源项目的协议与功能设计，使用 **100% 原生 Swift 6 + SwiftUI** 重新构建。在彻底剔除官方客户端臃肿广告、开屏推广与后台追踪的同时，提供符合 **Apple 官方最新 iOS 27 Liquid Glass（液态玻璃）** 规范的交互体验与完整的酷安社区生态功能。
 
+## 🌐 网页版本（无需安装 App）
+
+仓库新增了可在桌面和手机浏览器运行的响应式网页体验版，源码位于 [`web/`](web/)。无需安装应用或额外依赖，在仓库根目录启动静态服务器即可预览：
+
+```sh
+python3 -m http.server 8080 --directory web
+```
+
+然后访问 <http://localhost:8080>。网页目前提供动态筛选与搜索、浏览器本地收藏、主题切换及酷安官网快捷入口。**当前动态是本地演示内容；酷安实时数据、账号登录、发帖和评论尚未接入**，因此网页版本暂不等同于原生 App 的完整功能。
+
+需要发布到 GitHub Pages 时，在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。之后向 `main` / `master` 推送网页变更，`.github/workflows/deploy-web.yml` 会自动部署 `web/` 目录。
+
 ## 🌟 核心特色与优势
 
 ### 1. 💎 纯正 Apple 原生 SwiftUI 与 iOS 27 液态玻璃（Liquid Glass）美学

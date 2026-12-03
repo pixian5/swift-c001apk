@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f8">
+    <meta name="description" content="S001 酷安网页版体验">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <title>S001 · 酷安网页版</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="主导航">
+        <a class="brand" href="#" data-page="home" aria-label="S001 首页">
+          <span class="brand-mark">S</span>
+          <span><strong>S001</strong><small>酷安网页版</small></span>
+        </a>
+
+        <nav class="primary-nav">
+          <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>首页</button>
+          <button class="nav-item" data-page="discover"><span class="nav-icon">◈</span>发现</button>
+          <button class="nav-item" data-page="following"><span class="nav-icon">◎</span>关注</button>
+          <button class="nav-item" data-page="favorites"><span class="nav-icon">☆</span>收藏</button>
+          <button class="nav-item" data-page="profile"><span class="nav-icon">♙</span>我的</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <button class="nav-item" id="theme-toggle"><span class="nav-icon">◐</span><span id="theme-label">切换深色模式</span></button>
+          <a class="external-link" href="https://www.coolapk.com/" target="_blank" rel="noreferrer">访问酷安官网 <span>↗</span></a>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark">S</span><strong>S001</strong></div>
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="搜索动态、话题…" autocomplete="off">
+            <kbd>⌘ K</kbd>
+          </label>
+          <a class="official-button" href="https://www.coolapk.com/" target="_blank" rel="noreferrer">酷安官网 <span>↗</span></a>
+        </header>
+
+        <div class="content-grid">
+          <section class="feed-column">
+            <div class="welcome-card">
+              <div>
+                <span class="eyebrow">S001 · WEB</span>
+                <h1 id="page-title">发现有趣的数码生活</h1>
+                <p id="page-subtitle">无需下载 App，在浏览器里体验 S001。</p>
+              </div>
+              <div class="welcome-art" aria-hidden="true"><span>✳</span><i></i><b></b></div>
+            </div>
+
+            <div class="demo-notice" role="note">
+              <span class="notice-icon">i</span>
+              <p><strong>网页体验版</strong> · 当前动态为本地演示内容；酷安实时数据、账号登录、发帖和评论功能尚未接入。</p>
+            </div>
+
+            <div class="feed-toolbar">
+              <div class="feed-tabs" role="tablist" aria-label="动态类型">
+                <button class="feed-tab selected" data-filter="all">推荐</button>
+                <button class="feed-tab" data-filter="digital">数码</button>
+                <button class="feed-tab" data-filter="life">日常</button>
+                <button class="feed-tab" data-filter="photo">酷图</button>
+              </div>
+              <button class="refresh-button" id="refresh-feed" aria-label="重置筛选">↻</button>
+            </div>
+            <div id="feed-list" class="feed-list" aria-live="polite"></div>
+            <div id="empty-state" class="empty-state" hidden>
+              <span>⌕</span>
+              <strong>没有找到相关内容</strong>
+              <p>试试其他关键词，或切换动态分类。</p>
+            </div>
+          </section>
+
+          <aside class="right-column">
+            <section class="side-card trend-card">
+              <div class="side-card-heading"><h2>正在热议</h2><span class="live-dot"></span></div>
+              <button class="trend-item" data-query="折叠屏"><span class="trend-rank hot">01</span><span><strong># 折叠屏体验</strong><small>数码 · 讨论中</small></span><span class="trend-arrow">↗</span></button>
+              <button class="trend-item" data-query="桌面搭配"><span class="trend-rank">02</span><span><strong># 桌面搭配灵感</strong><small>生活 · 新话题</small></span><span class="trend-arrow">↗</span></button>
+              <button class="trend-item" data-query="影像"><span class="trend-rank">03</span><span><strong># 手机影像分享</strong><small>摄影 · 持续更新</small></span><span class="trend-arrow">↗</span></button>
+            </section>
+
+            <section class="side-card quick-card">
+              <div class="side-card-heading"><h2>快捷入口</h2></div>
+              <a class="quick-link" href="https://www.coolapk.com/" target="_blank" rel="noreferrer"><span class="quick-icon orange">酷</span><span><strong>酷安社区</strong><small>前往官网浏览实时内容</small></span><span class="trend-arrow">↗</span></a>
+              <a class="quick-link" href="https://www.coolapk.com/apk" target="_blank" rel="noreferrer"><span class="quick-icon blue">▦</span><span><strong>应用发现</strong><small>探索热门应用与游戏</small></span><span class="trend-arrow">↗</span></a>
+            </section>
+
+            <footer class="site-footer">
+              <span>S001 Web Preview</span>
+              <p>非酷安官方产品，内容与商标归各自权利人所有。</p>
+              <a href="https://github.com/pixian5/swift-c001apk" target="_blank" rel="noreferrer">项目源代码 ↗</a>
+            </footer>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="移动端导航">
+      <button class="active" data-page="home"><span>⌂</span>首页</button>
+      <button data-page="discover"><span>◈</span>发现</button>
+      <button data-page="following"><span>◎</span>关注</button>
+      <button data-page="favorites"><span>☆</span>收藏</button>
+      <button data-page="profile"><span>♙</span>我的</button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

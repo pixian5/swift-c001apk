@@ -5,6 +5,7 @@
 build/
 .build/
 DerivedData/
+web/live-feed.json
 xcuserdata/
 *.ipa
 *.dSYM.zip

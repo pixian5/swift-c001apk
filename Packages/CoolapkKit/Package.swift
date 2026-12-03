@@ -17,6 +17,13 @@ let package = Package(
                 .swiftLanguageMode(.v6)
             ]
         ),
+        .executableTarget(
+            name: "WebFeedExporter",
+            dependencies: ["CoolapkKit"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ]
+        ),
         .testTarget(
             name: "CoolapkKitTests",
             dependencies: ["CoolapkKit"],

@@ -1,37 +1,17 @@
-const posts = [
-  {
-    id: "desk-01", author: "像素生活家", initial: "像", color: "linear-gradient(145deg,#8b9b78,#c4a47d)",
-    time: "刚刚 · 来自网页体验版", category: "life", tag: "桌面搭配", likes: 128, comments: 26,
-    text: "把桌面收拾干净之后，连打开电脑都变得更有仪式感了。分享一下最近的工作区搭配，简单舒服最重要。 #桌面搭配 #生活记录",
-    art: "desk", artTitle: "留一点空间给灵感", artMeta: "桌面灵感 · 本地演示"
-  },
-  {
-    id: "phone-01", author: "数码观察员", initial: "数", color: "linear-gradient(145deg,#7685a7,#b1a0bd)",
-    time: "12 分钟前 · 来自网页体验版", category: "digital", tag: "数码", likes: 86, comments: 14,
-    text: "最近几款折叠屏的外屏体验都进步不少。你更看重轻薄手感，还是展开后的大屏效率？ #折叠屏 #数码体验",
-    art: "phone", artTitle: "折叠之后，也有大视野", artMeta: "新品观察 · 本地演示"
-  },
-  {
-    id: "photo-01", author: "周末去散步", initial: "周", color: "linear-gradient(145deg,#c88367,#e5b47c)",
-    time: "1 小时前 · 来自网页体验版", category: "photo", tag: "酷图", likes: 203, comments: 31,
-    text: "天气刚刚好，带上相机去公园绕了一圈。绿色和阳光，是最好的周末滤镜。 #手机影像 #周末",
-    art: "photo", artTitle: "把阳光装进口袋", artMeta: "影像分享 · 本地演示"
-  }
-];
-
 const pageCopy = {
-  home: ["发现有趣的数码生活", "无需下载 App，在浏览器里体验 S001。"],
-  discover: ["发现有趣的数码生活", "浏览数码、生活与影像主题的演示动态。"],
-  following: ["关注动态", "这里会汇集你关注的创作者。当前为网页体验版。"],
+  home: ["酷安首页", "正在浏览酷安公开推荐动态。"],
+  discover: ["发现", "搜索酷安公开动态中的内容和话题。"],
+  following: ["关注动态", "关注流需要登录酷安账号，网页端暂不提供账号登录。"],
   favorites: ["我的收藏", "收藏内容仅保存在当前浏览器中。"],
-  profile: ["欢迎来到 S001 Web", "网页体验版暂不提供酷安账号登录。"]
+  profile: ["欢迎来到 S001 Web", "账号登录和个人主页请前往酷安官方客户端或网站。"]
 };
 
 const state = {
   page: "home",
   category: "all",
   query: "",
-  likes: loadSet("s001-web-likes"),
+  posts: [],
+  updatedAt: "",
   favorites: loadSet("s001-web-favorites")
 };
 
@@ -49,44 +29,102 @@ function saveSet(key, value) {
 }
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
 
-function formatText(text) {
-  return escapeHTML(text).replace(/(#[^\\s#]+)/g, '<span class="hashtag">$1</span>');
+function safeURL(value) {
+  try {
+    const url = new URL(value, location.href);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function plainText(markup) {
+  const parsed = new DOMParser().parseFromString(String(markup ?? ""), "text/html");
+  return parsed.body.textContent || "";
+}
+
+function formatText(markup) {
+  const text = plainText(markup).trim().slice(0, 900);
+  return escapeHTML(text).replace(/(#[^\s#]+)/g, '<span class="hashtag">$1</span>');
 }
 
 function visiblePosts() {
-  let items = [...posts];
+  let items = [...state.posts];
   if (state.page === "favorites") items = items.filter((post) => state.favorites.has(post.id));
-  if (state.page === "following") items = items.filter((post) => post.category === "digital" || post.category === "life");
-  if (state.category !== "all" && state.page !== "favorites") items = items.filter((post) => post.category === state.category);
+  if (state.page === "following" || state.page === "profile") items = [];
+  if (state.category !== "all" && state.page !== "favorites") {
+    items = items.filter((post) => post.category === state.category);
+  }
   if (state.query) {
     const query = state.query.toLocaleLowerCase();
-    items = items.filter((post) => `${post.author} ${post.tag} ${post.text}`.toLocaleLowerCase().includes(query));
+    items = items.filter((post) =>
+      `${post.username} ${post.tag} ${plainText(post.message)}`.toLocaleLowerCase().includes(query)
+    );
   }
   return items;
 }
 
+function renderMedia(post) {
+  const images = Array.isArray(post.images) ? post.images.map(safeURL).filter(Boolean).slice(0, 4) : [];
+  if (!images.length) return "";
+  return `<div class="post-media count-${images.length}">${images.map((image) =>
+    `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+  ).join("")}</div>`;
+}
+
 function renderPost(post) {
-  const liked = state.likes.has(post.id);
+  const id = escapeHTML(post.id);
   const saved = state.favorites.has(post.id);
+  const postURL = safeURL(post.url) || "https://www.coolapk.com/";
+  const avatarURL = safeURL(post.avatar);
+  const initial = escapeHTML((post.username || "酷").trim().slice(0, 1));
+  const avatar = avatarURL
+    ? `<img src="${escapeHTML(avatarURL)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    : initial;
+  const message = formatText(post.message);
+  const title = plainText(post.messageTitle || "").trim();
+  const copy = message || escapeHTML(title || "查看动态详情");
+  const when = escapeHTML(post.time || "");
+  const tag = escapeHTML(post.tag || "动态");
+  const likes = Number.isFinite(Number(post.likes)) ? Number(post.likes) : 0;
+  const comments = Number.isFinite(Number(post.comments)) ? Number(post.comments) : 0;
   return `<article class="feed-card">
     <div class="author-row">
-      <span class="avatar" style="background:${post.color}">${escapeHTML(post.initial)}</span>
-      <div class="author-info"><div class="author-name">${escapeHTML(post.author)}</div><div class="author-meta">${escapeHTML(post.time)}</div></div>
-      <span class="post-tag">${escapeHTML(post.tag)}</span>
+      <a class="avatar" href="${postURL}" target="_blank" rel="noopener noreferrer" aria-label="在酷安查看动态">${avatar}</a>
+      <div class="author-info"><div class="author-name">${escapeHTML(post.username || "匿名酷友")}</div><div class="author-meta">${when}</div></div>
+      <span class="post-tag">${tag}</span>
     </div>
-    <p class="post-copy">${formatText(post.text)}</p>
-    <div class="post-art ${post.art}"><strong>${escapeHTML(post.artTitle)}</strong><span>${escapeHTML(post.artMeta)}</span></div>
+    <p class="post-copy">${copy}</p>
+    ${renderMedia(post)}
     <div class="post-actions">
-      <button class="action-button ${liked ? "is-active" : ""}" data-action="like" data-id="${post.id}" aria-pressed="${liked}"><span class="action-icon">${liked ? "♥" : "♡"}</span><span>${post.likes + Number(liked)}</span></button>
-      <button class="action-button" data-action="comment" data-id="${post.id}"><span class="action-icon">◌</span><span>${post.comments}</span></button>
-      <button class="action-button ${saved ? "is-active" : ""}" data-action="save" data-id="${post.id}" aria-pressed="${saved}"><span class="action-icon">${saved ? "★" : "☆"}</span><span>${saved ? "已收藏" : "收藏"}</span></button>
+      <a class="action-button" href="${postURL}" target="_blank" rel="noopener noreferrer"><span class="action-icon">♡</span><span>${likes}</span></a>
+      <a class="action-button" href="${postURL}" target="_blank" rel="noopener noreferrer"><span class="action-icon">◌</span><span>${comments}</span></a>
+      <button class="action-button ${saved ? "is-active" : ""}" data-action="save" data-id="${id}" aria-pressed="${saved}"><span class="action-icon">${saved ? "★" : "☆"}</span><span>${saved ? "已收藏" : "收藏"}</span></button>
+      <a class="action-button open-post" href="${postURL}" target="_blank" rel="noopener noreferrer">查看原帖 ↗</a>
     </div>
   </article>`;
+}
+
+function renderTrending() {
+  const counts = new Map();
+  for (const post of state.posts) {
+    const text = plainText(post.message);
+    for (const tag of text.match(/#[^\s#，。！？、]+/g) || []) {
+      counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+  }
+  const trending = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  document.querySelector("#trending-list").innerHTML = trending.length
+    ? trending.map(([tag, count], index) => `<div class="trend-item">
+        <span class="trend-rank ${index === 0 ? "hot" : ""}">${String(index + 1).padStart(2, "0")}</span>
+        <span><strong>${escapeHTML(tag)}</strong><small>${count} 条相关动态</small></span>
+      </div>`).join("")
+    : '<p class="trend-empty">加载动态后显示话题</p>';
 }
 
 function render() {
@@ -95,14 +133,62 @@ function render() {
   document.querySelector("#page-subtitle").textContent = subtitle;
   const items = visiblePosts();
   document.querySelector("#feed-list").innerHTML = items.map(renderPost).join("");
-  document.querySelector("#empty-state").hidden = items.length > 0;
   document.querySelector("#feed-list").hidden = items.length === 0;
+  const empty = document.querySelector("#empty-state");
+  empty.hidden = items.length > 0;
+  if (!items.length) {
+    const [emptyTitle, emptySubtitle] = state.page === "following" || state.page === "profile"
+      ? ["此功能暂未接入", "网页端目前提供无需登录的公开首页动态。"]
+      : state.page === "favorites" && !state.query
+        ? ["还没有收藏内容", "点击动态下方的星标，即可在本浏览器中保存。"]
+        : state.posts.length === 0
+          ? ["暂时无法读取酷安动态", "自动更新任务运行后，重新打开或刷新此页面。"]
+          : ["没有找到相关内容", "试试其他关键词，或切换动态分类。"];
+    empty.querySelector("strong").textContent = emptyTitle;
+    empty.querySelector("p").textContent = emptySubtitle;
+  }
   document.querySelectorAll("[data-page]").forEach((button) => {
     button.classList.toggle("active", button.dataset.page === state.page);
   });
   document.querySelectorAll(".feed-tab").forEach((button) => {
     button.classList.toggle("selected", button.dataset.filter === state.category);
   });
+  renderTrending();
+}
+
+function setFeedStatus(message, failed = false) {
+  const status = document.querySelector("#feed-status");
+  status.classList.toggle("is-error", failed);
+  status.querySelector(".notice-icon").textContent = failed ? "!" : "i";
+  status.querySelector("p").textContent = message;
+}
+
+async function loadFeed() {
+  const refresh = document.querySelector("#refresh-feed");
+  refresh.disabled = true;
+  setFeedStatus("正在连接酷安，读取最新公开动态。");
+  try {
+    const response = await fetch(`./live-feed.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`动态服务返回 HTTP ${response.status}`);
+    const snapshot = await response.json();
+    if (!Array.isArray(snapshot.items) || snapshot.items.length === 0 || !snapshot.updatedAt) {
+      throw new Error("暂时没有可展示的公开动态");
+    }
+    state.posts = snapshot.items.filter((item) => item && item.id && item.url);
+    state.updatedAt = snapshot.updatedAt;
+    const updatedAt = new Date(snapshot.updatedAt);
+    const time = Number.isNaN(updatedAt.valueOf())
+      ? snapshot.updatedAt
+      : updatedAt.toLocaleString("zh-CN", { dateStyle: "short", timeStyle: "short" });
+    setFeedStatus(`已接入酷安公开首页动态 · 数据更新于 ${time} · 每小时自动同步。`);
+    render();
+  } catch (error) {
+    state.posts = [];
+    setFeedStatus(`酷安动态暂不可用：${error.message}。稍后可重新载入。`, true);
+    render();
+  } finally {
+    refresh.disabled = false;
+  }
 }
 
 let toastTimer;
@@ -132,29 +218,13 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const trend = event.target.closest("[data-query]");
-  if (trend) {
-    state.query = trend.dataset.query;
-    document.querySelector("#search-input").value = state.query;
-    state.page = "discover";
-    render();
-    return;
-  }
-
   const action = event.target.closest("[data-action]");
-  if (!action) return;
-  const { id } = action.dataset;
-  if (action.dataset.action === "like") {
-    state.likes.has(id) ? state.likes.delete(id) : state.likes.add(id);
-    saveSet("s001-web-likes", state.likes);
-    render();
-  } else if (action.dataset.action === "save") {
+  if (action?.dataset.action === "save") {
+    const { id } = action.dataset;
     state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id);
     saveSet("s001-web-favorites", state.favorites);
     render();
     toast(state.favorites.has(id) ? "已保存到本地收藏" : "已取消收藏");
-  } else if (action.dataset.action === "comment") {
-    toast("评论功能尚未接入酷安账号");
   }
 });
 
@@ -164,13 +234,7 @@ document.querySelector("#search-input").addEventListener("input", (event) => {
   render();
 });
 
-document.querySelector("#refresh-feed").addEventListener("click", () => {
-  state.category = "all";
-  state.query = "";
-  document.querySelector("#search-input").value = "";
-  render();
-  toast("已重置动态筛选");
-});
+document.querySelector("#refresh-feed").addEventListener("click", loadFeed);
 
 document.querySelector("#theme-toggle").addEventListener("click", () => {
   document.body.classList.toggle("dark");
@@ -199,3 +263,4 @@ if (localStorage.getItem("s001-web-theme") === "dark") {
 }
 
 render();
+loadFeed();

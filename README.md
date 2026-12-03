@@ -24,15 +24,15 @@
 
 ## 🌐 网页版本（无需安装 App）
 
-仓库新增了可在桌面和手机浏览器运行的响应式网页体验版，源码位于 [`web/`](web/)。无需安装应用或额外依赖，在仓库根目录启动静态服务器即可预览：
+仓库新增了可在桌面和手机浏览器运行的响应式网页版本，源码位于 [`web/`](web/)。首页公开动态由 `CoolapkKit` 读取酷安接口，GitHub Actions 每小时更新静态数据快照；网页不需要用户登录，也不会把用户账号信息发送到第三方代理。
 
 ```sh
 python3 -m http.server 8080 --directory web
 ```
 
-然后访问 <http://localhost:8080>。网页目前提供动态筛选与搜索、浏览器本地收藏、主题切换及酷安官网快捷入口。**当前动态是本地演示内容；酷安实时数据、账号登录、发帖和评论尚未接入**，因此网页版本暂不等同于原生 App 的完整功能。
+然后访问 <http://localhost:8080>。网页提供公开动态浏览、搜索、分类筛选、原帖跳转、浏览器本地收藏和主题切换。本地预览需要先在本机运行 `swift run --package-path Packages/CoolapkKit WebFeedExporter --output web/live-feed.json` 生成数据快照。关注流、酷安账号登录、发帖、点赞和评论写入尚未接入；点赞和评论入口会跳转至酷安原帖。
 
-需要发布到 GitHub Pages 时，在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。之后向 `main` / `master` 推送网页变更，`.github/workflows/deploy-web.yml` 会自动部署 `web/` 目录。
+网站部署于 GitHub Pages。向 `main` / `master` 推送网页或 `CoolapkKit` 变更会触发部署；定时任务每小时拉取并发布新的公开动态快照。部署工作流见 [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml)。
 
 ## 🌟 核心特色与优势
 

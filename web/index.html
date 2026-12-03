@@ -53,9 +53,9 @@
               <div class="welcome-art" aria-hidden="true"><span>✳</span><i></i><b></b></div>
             </div>
 
-            <div class="demo-notice" role="note">
-              <span class="notice-icon">i</span>
-              <p><strong>网页体验版</strong> · 当前动态为本地演示内容；酷安实时数据、账号登录、发帖和评论功能尚未接入。</p>
+            <div class="demo-notice" id="feed-status" role="status" aria-live="polite">
+              <span class="notice-icon">↻</span>
+              <p><strong>正在连接酷安</strong> · 正在读取公开动态。</p>
             </div>
 
             <div class="feed-toolbar">
@@ -65,7 +65,7 @@
                 <button class="feed-tab" data-filter="life">日常</button>
                 <button class="feed-tab" data-filter="photo">酷图</button>
               </div>
-              <button class="refresh-button" id="refresh-feed" aria-label="重置筛选">↻</button>
+              <button class="refresh-button" id="refresh-feed" aria-label="重新载入酷安动态">↻</button>
             </div>
             <div id="feed-list" class="feed-list" aria-live="polite"></div>
             <div id="empty-state" class="empty-state" hidden>
@@ -77,10 +77,8 @@
 
           <aside class="right-column">
             <section class="side-card trend-card">
-              <div class="side-card-heading"><h2>正在热议</h2><span class="live-dot"></span></div>
-              <button class="trend-item" data-query="折叠屏"><span class="trend-rank hot">01</span><span><strong># 折叠屏体验</strong><small>数码 · 讨论中</small></span><span class="trend-arrow">↗</span></button>
-              <button class="trend-item" data-query="桌面搭配"><span class="trend-rank">02</span><span><strong># 桌面搭配灵感</strong><small>生活 · 新话题</small></span><span class="trend-arrow">↗</span></button>
-              <button class="trend-item" data-query="影像"><span class="trend-rank">03</span><span><strong># 手机影像分享</strong><small>摄影 · 持续更新</small></span><span class="trend-arrow">↗</span></button>
+              <div class="side-card-heading"><h2>动态话题</h2><span class="live-dot"></span></div>
+              <div id="trending-list"></div>
             </section>
 
             <section class="side-card quick-card">

@@ -5,7 +5,10 @@ on:
     branches: [main, master]
     paths:
       - "web/**"
+      - "Packages/CoolapkKit/**"
       - ".github/workflows/deploy-web.yml"
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,10 +25,18 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Prepare website
+        run: |
+          mkdir -p "$RUNNER_TEMP/s001-site"
+          cp -R web/. "$RUNNER_TEMP/s001-site/"
+
+      - name: Fetch live Coolapk home feed
+        run: swift run --package-path Packages/CoolapkKit WebFeedExporter --output "$RUNNER_TEMP/s001-site/live-feed.json"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -35,7 +46,7 @@ jobs:
       - name: Upload web site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: ${{ runner.temp }}/s001-site
 
       - name: Deploy
         id: deployment

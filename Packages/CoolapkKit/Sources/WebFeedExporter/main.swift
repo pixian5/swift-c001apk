@@ -42,10 +42,19 @@ private enum WebFeedExporter {
                       !feed.effectiveFeedID.isEmpty,
                       seenIDs.insert(feed.effectiveFeedID).inserted else { return nil }
                 let feedType = feed.feedType.lowercased()
+                let searchableText = "\(feed.feedTypeName) \(FeedHTMLParser.plainText(feed.message))".lowercased()
+                let photoKeywords = ["摄影", "随手拍", "酷图", "拍照", "手机摄影", "壁纸", "风景照", "影像分享"]
+                let digitalKeywords = [
+                    "手机", "平板", "笔记本", "电脑", "耳机", "相机", "数码", "处理器", "骁龙", "天玑",
+                    "折叠屏", "小米", "红米", "华为", "荣耀", "苹果", "iphone", "ipad", "oppo", "vivo",
+                    "一加", "三星", "魅族", "pixel", "hyperos", "ios"
+                ]
                 let category: String
-                if feedType.contains("picture") || feedType.contains("image") {
+                if feedType.contains("picture") || feedType.contains("image")
+                    || photoKeywords.contains(where: { searchableText.contains($0) }) {
                     category = "photo"
-                } else if ["product", "apk", "digital", "rating", "news"].contains(where: { feedType.contains($0) }) {
+                } else if ["product", "apk", "digital", "rating", "news"].contains(where: { feedType.contains($0) })
+                    || digitalKeywords.contains(where: { searchableText.contains($0) }) {
                     category = "digital"
                 } else {
                     category = "life"

@@ -106,6 +106,7 @@ function renderPost(post) {
       <a class="action-button" href="${postURL}" target="_blank" rel="noopener noreferrer"><span class="action-icon">♡</span><span>${likes}</span></a>
       <a class="action-button" href="${postURL}" target="_blank" rel="noopener noreferrer"><span class="action-icon">◌</span><span>${comments}</span></a>
       <button class="action-button ${saved ? "is-active" : ""}" data-action="save" data-id="${id}" aria-pressed="${saved}"><span class="action-icon">${saved ? "★" : "☆"}</span><span>${saved ? "已收藏" : "收藏"}</span></button>
+      <button class="action-button share-post" data-action="share" data-id="${id}"><span class="action-icon">↗</span><span>分享</span></button>
       <a class="action-button open-post" href="${postURL}" target="_blank" rel="noopener noreferrer">查看原帖 ↗</a>
     </div>
   </article>`;
@@ -205,6 +206,34 @@ function toast(message) {
   toastTimer = setTimeout(() => element.classList.remove("visible"), 2200);
 }
 
+async function sharePost(post) {
+  const url = safeURL(post.url);
+  if (!url) {
+    toast("动态链接无效，无法分享");
+    return;
+  }
+  const text = plainText(post.message || post.messageTitle).trim().slice(0, 120);
+  const shareData = {
+    title: `${post.username || "酷安动态"} · S001`,
+    text: text || "来看看这条酷安动态",
+    url
+  };
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${shareData.text}\n${url}`);
+    toast("动态内容和链接已复制");
+  } catch {
+    toast("分享不可用，请点击“查看原帖”复制链接");
+  }
+}
+
 document.addEventListener("click", (event) => {
   const pageButton = event.target.closest("[data-page]");
   if (pageButton) {
@@ -231,6 +260,9 @@ document.addEventListener("click", (event) => {
     saveSet("s001-web-favorites", state.favorites);
     render();
     toast(state.favorites.has(id) ? "已保存到本地收藏" : "已取消收藏");
+  } else if (action?.dataset.action === "share") {
+    const post = state.posts.find((item) => item.id === action.dataset.id);
+    if (post) void sharePost(post);
   }
 });
 

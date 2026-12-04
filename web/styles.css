@@ -67,13 +67,39 @@ kbd { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; backg
 .demo-notice.is-error p, .demo-notice.is-error strong { color: #994545; }
 
 .feed-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.feed-tabs { display: flex; gap: 5px; }
+.feed-tabs { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.feed-tabs::-webkit-scrollbar { display: none; }
 .feed-tab { padding: 9px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
 .feed-tab.selected { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: var(--shadow); }
 .refresh-button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 20px; cursor: pointer; }
 .refresh-button:disabled { cursor: wait; opacity: .6; }
 .feed-list { display: grid; gap: 12px; }
 .feed-card { padding: 20px 21px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+.app-card { display: flex; align-items: center; gap: 14px; }
+.app-logo { display: grid; width: 58px; height: 58px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: 15px; background: var(--surface-soft); color: var(--muted); font-weight: 700; }
+.app-logo img { width: 100%; height: 100%; object-fit: cover; }
+.app-details { min-width: 0; flex: 1; }
+.app-heading { display: flex; align-items: center; gap: 8px; }
+.app-heading strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.app-details p { display: -webkit-box; overflow: hidden; margin: 6px 0; color: var(--muted); font-size: 11px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.app-details small { color: var(--muted); font-size: 10px; }
+.app-open { flex: 0 0 auto; color: var(--accent); font-size: 11px; }
+.app-card > .action-button { flex: 0 0 auto; }
+.discovery-tools { display: grid; gap: 14px; margin-bottom: 14px; }
+.discovery-tools[hidden] { display: none; }
+.discovery-block { padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.discovery-block h2 { margin: 0 0 12px; font-size: 13px; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface-soft); color: var(--text); font-size: 11px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.channel-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.channel-link { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.channel-link img { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 9px; object-fit: cover; }
+.channel-link span { min-width: 0; flex: 1; }
+.channel-link strong, .channel-link small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channel-link strong { font-size: 11px; }
+.channel-link small { margin-top: 4px; color: var(--muted); font-size: 9px; }
+.channel-link b { color: var(--muted); font-size: 12px; }
 .author-row { display: flex; align-items: center; gap: 10px; }
 .avatar { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 13px; color: white; font-size: 15px; font-weight: 700; }
 .avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
@@ -160,8 +186,13 @@ body.dark .demo-notice:not(.is-error) strong { color: #e2d49a; }
   .demo-notice { margin: 13px 0 14px; padding: 10px; }
   .demo-notice p { font-size: 10px; }
   .feed-tabs { gap: 0; }
-  .feed-tab { padding: 8px 11px; font-size: 12px; }
+  .feed-tab { flex: 0 0 auto; padding: 8px 11px; font-size: 12px; }
   .feed-card { padding: 16px 14px 13px; }
+  .app-card { flex-wrap: wrap; gap: 10px; }
+  .app-logo { width: 48px; height: 48px; border-radius: 13px; }
+  .app-details { width: calc(100% - 60px); flex: 1 1 calc(100% - 60px); }
+  .app-open { margin-left: 58px; }
+  .channel-list { grid-template-columns: 1fr; }
   .post-copy { font-size: 13px; }
   .post-media img { height: 145px; }
   .post-media.count-1 img { height: auto; max-height: 320px; }

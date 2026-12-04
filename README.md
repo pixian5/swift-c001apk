@@ -24,13 +24,15 @@
 
 ## 🌐 网页版本（无需安装 App）
 
-仓库新增了可在桌面和手机浏览器运行的响应式网页版本，源码位于 [`web/`](web/)。首页公开动态由 `CoolapkKit` 读取酷安接口，GitHub Actions 每小时更新静态数据快照；网页不需要用户登录，也不会把用户账号信息发送到第三方代理。
+仓库新增了可在桌面和手机浏览器运行的响应式网页版本，源码位于 [`web/`](web/)。酷安公开内容由 `CoolapkKit` 读取酷安接口，GitHub Actions 每小时更新静态数据快照；网页不需要用户登录，也不会把用户账号信息发送到第三方代理。
 
 ```sh
 python3 -m http.server 8080 --directory web
 ```
 
-然后访问 <http://localhost:8080>。网页提供公开动态浏览（自动抓取首页 3 页）、加载更多、搜索、分类筛选、原帖跳转、系统分享 / 复制动态链接、浏览器本地收藏和主题切换。本地预览需要先在本机运行 `swift run --package-path Packages/CoolapkKit WebFeedExporter --output web/live-feed.json` 生成数据快照。关注流、酷安账号登录、发帖、点赞和评论写入尚未接入；点赞和评论入口会跳转至酷安原帖。
+然后访问 <http://localhost:8080>。网页定时同步酷安公开首页、头条、热榜、酷图、看看号、应用和游戏推荐、发现频道及热搜词，并缓存前 5 个热搜词对应的真实搜索结果；其他关键词在已同步内容中搜索。可浏览动态和应用详情入口、分享原帖，并在本地收藏。静态快照每小时由 GitHub Actions 更新。本地预览需要先运行 `swift run --package-path Packages/CoolapkKit WebFeedExporter --output web/live-feed.json` 生成数据快照。
+
+此站使用 GitHub Pages 静态托管，搜索仅检索最近同步的公开内容；详情链接打开酷安原站。关注流、账号登录、个人资料、私信、通知，以及发帖、点赞、评论等账号操作尚未接入。要安全提供这些能力，需要独立的服务端和账号授权流程；不能将酷安会话凭据放在公开静态网页或快照中。
 
 网站部署于 GitHub Pages。向 `main` / `master` 推送网页或 `CoolapkKit` 变更会触发部署；定时任务每小时拉取并发布新的公开动态快照。部署工作流见 [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml)。
 

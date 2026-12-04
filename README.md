@@ -30,7 +30,7 @@
 python3 -m http.server 8080 --directory web
 ```
 
-然后访问 <http://localhost:8080>。网页提供公开动态浏览、搜索、分类筛选、原帖跳转、浏览器本地收藏和主题切换。本地预览需要先在本机运行 `swift run --package-path Packages/CoolapkKit WebFeedExporter --output web/live-feed.json` 生成数据快照。关注流、酷安账号登录、发帖、点赞和评论写入尚未接入；点赞和评论入口会跳转至酷安原帖。
+然后访问 <http://localhost:8080>。网页提供公开动态浏览（自动抓取首页 3 页）、加载更多、搜索、分类筛选、原帖跳转、浏览器本地收藏和主题切换。本地预览需要先在本机运行 `swift run --package-path Packages/CoolapkKit WebFeedExporter --output web/live-feed.json` 生成数据快照。关注流、酷安账号登录、发帖、点赞和评论写入尚未接入；点赞和评论入口会跳转至酷安原帖。
 
 网站部署于 GitHub Pages。向 `main` / `master` 推送网页或 `CoolapkKit` 变更会触发部署；定时任务每小时拉取并发布新的公开动态快照。部署工作流见 [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml)。
 

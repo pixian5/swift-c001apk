@@ -11,6 +11,7 @@ const state = {
   category: "all",
   query: "",
   posts: [],
+  visibleCount: 8,
   updatedAt: "",
   favorites: loadSet("s001-web-favorites")
 };
@@ -131,9 +132,11 @@ function render() {
   const [title, subtitle] = pageCopy[state.page];
   document.querySelector("#page-title").textContent = title;
   document.querySelector("#page-subtitle").textContent = subtitle;
-  const items = visiblePosts();
+  const allItems = visiblePosts();
+  const items = allItems.slice(0, state.visibleCount);
   document.querySelector("#feed-list").innerHTML = items.map(renderPost).join("");
   document.querySelector("#feed-list").hidden = items.length === 0;
+  document.querySelector("#load-more-wrap").hidden = items.length >= allItems.length;
   const empty = document.querySelector("#empty-state");
   empty.hidden = items.length > 0;
   if (!items.length) {
@@ -175,12 +178,14 @@ async function loadFeed() {
       throw new Error("暂时没有可展示的公开动态");
     }
     state.posts = snapshot.items.filter((item) => item && item.id && item.url);
+    state.visibleCount = 8;
     state.updatedAt = snapshot.updatedAt;
     const updatedAt = new Date(snapshot.updatedAt);
     const time = Number.isNaN(updatedAt.valueOf())
       ? snapshot.updatedAt
       : updatedAt.toLocaleString("zh-CN", { dateStyle: "short", timeStyle: "short" });
-    setFeedStatus(`已接入酷安公开首页动态 · 数据更新于 ${time} · 每小时自动同步。`);
+    const pageLabel = snapshot.fetchedPages > 1 ? ` · 已同步 ${snapshot.fetchedPages} 页` : "";
+    setFeedStatus(`已接入酷安公开首页动态 · 数据更新于 ${time}${pageLabel} · 每小时自动同步。`);
     render();
   } catch (error) {
     state.posts = [];
@@ -214,6 +219,7 @@ document.addEventListener("click", (event) => {
   if (filterButton) {
     state.page = "home";
     state.category = filterButton.dataset.filter;
+    state.visibleCount = 8;
     render();
     return;
   }
@@ -230,7 +236,13 @@ document.addEventListener("click", (event) => {
 
 document.querySelector("#search-input").addEventListener("input", (event) => {
   state.query = event.target.value.trim();
+  state.visibleCount = 8;
   if (state.query) state.page = "discover";
+  render();
+});
+
+document.querySelector("#load-more").addEventListener("click", () => {
+  state.visibleCount += 8;
   render();
 });
 

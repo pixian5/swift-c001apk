@@ -97,6 +97,10 @@ kbd { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; backg
 .empty-state > span { display: block; margin-bottom: 10px; font-size: 32px; }
 .empty-state strong { color: var(--text); font-size: 14px; }
 .empty-state p { font-size: 12px; }
+.load-more-wrap { display: flex; justify-content: center; padding: 18px 0 8px; }
+.load-more-wrap[hidden] { display: none; }
+.load-more-button { padding: 10px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; transition: .18s ease; }
+.load-more-button:hover { border-color: var(--accent); color: var(--accent); }
 
 .right-column { display: grid; align-content: start; gap: 15px; }
 .side-card { padding: 18px 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }

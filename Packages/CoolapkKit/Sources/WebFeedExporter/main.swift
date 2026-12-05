@@ -161,7 +161,7 @@ private enum WebFeedExporter {
 
     private static func optionalRows(
         _ name: String,
-        load: () async throws -> [HomeFeedRow]
+        load: @Sendable () async throws -> [HomeFeedRow]
     ) async -> [HomeFeedRow] {
         do {
             return try await load()
@@ -174,8 +174,8 @@ private enum WebFeedExporter {
     private static func optionalValue<T>(
         _ name: String,
         fallback: T,
-        load: () async throws -> T
-    ) async -> T {
+        load: @Sendable () async throws -> T
+    ) async -> T where T: Sendable {
         do {
             return try await load()
         } catch {

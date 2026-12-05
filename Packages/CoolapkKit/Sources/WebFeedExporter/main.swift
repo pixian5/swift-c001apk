@@ -12,6 +12,9 @@ private struct FeedSnapshot: Encodable {
     let channels: [ChannelSnapshotItem]
     let hotWords: [String]
     let hotResults: [String: [FeedSnapshotItem]]
+    let topicTabs: [ChannelSnapshotItem]
+    let productTabs: [ChannelSnapshotItem]
+    let productCategories: [ChannelSnapshotItem]
 }
 
 private struct FeedSnapshotItem: Encodable {
@@ -124,6 +127,25 @@ private enum WebFeedExporter {
         let hotWords = await optionalValue("热搜词", fallback: [String]()) {
             try await API.hotSearchWords()
         }
+        let topicTabs = await optionalValue("话题分类", fallback: [ChannelSnapshotItem]()) {
+            try await API.topicVerticalTabs().map(channelSnapshot)
+        }
+        let productTabs = await optionalValue("数码分类", fallback: [ChannelSnapshotItem]()) {
+            try await API.productCategoryTabs().map(channelSnapshot)
+        }
+        let productCategories = await optionalValue("数码产品与品牌", fallback: [ChannelSnapshotItem]()) {
+            try await API.productCategoryGroups().flatMap { group in
+                group.items.map { item in
+                    ChannelSnapshotItem(
+                        id: item.id,
+                        title: item.title,
+                        subtitle: group.title,
+                        image: item.image,
+                        url: coolapkWebURL(item.url)
+                    )
+                }
+            }
+        }
         var hotResults: [String: [FeedSnapshotItem]] = [:]
         for word in hotWords.prefix(5) {
             do {
@@ -145,7 +167,10 @@ private enum WebFeedExporter {
             apps: apps,
             channels: channels,
             hotWords: hotWords,
-            hotResults: hotResults
+            hotResults: hotResults,
+            topicTabs: topicTabs,
+            productTabs: productTabs,
+            productCategories: productCategories
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -270,6 +295,16 @@ private enum WebFeedExporter {
             return "https://www.coolapk.com/\(rawURL)"
         }
         return "https://www.coolapk.com\(rawURL.hasPrefix("/") ? rawURL : "/\(rawURL)")"
+    }
+
+    private static func channelSnapshot(_ section: HomeSection) -> ChannelSnapshotItem {
+        ChannelSnapshotItem(
+            id: section.id,
+            title: section.title,
+            subtitle: section.subtitle,
+            image: section.style,
+            url: coolapkWebURL(section.url)
+        )
     }
 }
 

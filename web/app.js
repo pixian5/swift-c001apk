@@ -18,6 +18,9 @@ const state = {
   feeds: {},
   apps: [],
   channels: [],
+  topicTabs: [],
+  productTabs: [],
+  productCategories: [],
   hotWords: [],
   hotResults: {},
   visibleCount: 8,
@@ -172,6 +175,20 @@ function renderTrending() {
     : '<p class="trend-empty">加载动态后显示话题</p>';
 }
 
+function renderChannels(channels, emptyText) {
+  return channels.length
+    ? channels.map((channel) => {
+      const url = safeURL(channel.url);
+      if (!url) return "";
+      const image = safeURL(channel.image);
+      return `<a class="channel-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
+        ${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">` : ""}
+        <span><strong>${escapeHTML(channel.title)}</strong><small>${escapeHTML(channel.subtitle || "浏览频道")}</small></span><b>↗</b>
+      </a>`;
+    }).join("")
+    : `<span class="trend-empty">${escapeHTML(emptyText)}</span>`;
+}
+
 function render() {
   const [title, subtitle] = pageCopy[state.page] || pageCopy.home;
   document.querySelector("#page-title").textContent = title;
@@ -183,15 +200,17 @@ function render() {
   document.querySelector("#hot-words").innerHTML = state.hotWords.length
     ? state.hotWords.map((word) => `<button class="chip" data-query="${escapeHTML(word)}">${escapeHTML(word)}</button>`).join("")
     : '<span class="trend-empty">暂无热搜词</span>';
-  document.querySelector("#channel-list").innerHTML = state.channels.length
-    ? state.channels.map((channel) => {
-      const url = safeURL(channel.url);
-      return url ? `<a class="channel-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
-        ${safeURL(channel.image) ? `<img src="${escapeHTML(safeURL(channel.image))}" alt="" loading="lazy">` : ""}
-        <span><strong>${escapeHTML(channel.title)}</strong><small>${escapeHTML(channel.subtitle || "浏览频道")}</small></span><b>↗</b>
-      </a>` : "";
+  document.querySelector("#channel-list").innerHTML = renderChannels(state.channels, "暂无可用频道");
+  document.querySelector("#topic-list").innerHTML = renderChannels(state.topicTabs, "暂无话题分类");
+  document.querySelector("#product-list").innerHTML = renderChannels(state.productTabs, "暂无数码分类");
+  document.querySelector("#product-category-list").innerHTML = state.productCategories.length
+    ? state.productCategories.map((item) => {
+      const url = safeURL(item.url);
+      return url
+        ? `<a class="chip category-chip" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.title)}</a>`
+        : "";
     }).join("")
-    : '<span class="trend-empty">暂无可用频道</span>';
+    : '<span class="trend-empty">暂无产品分类</span>';
   document.querySelector("#feed-list").innerHTML = items.map(renderPost).join("");
   document.querySelector("#feed-list").hidden = items.length === 0;
   document.querySelector("#load-more-wrap").hidden = items.length >= allItems.length || items.length === 0;
@@ -251,6 +270,9 @@ async function loadFeed() {
       messageTitle: app.title
     }));
     state.channels = Array.isArray(snapshot.channels) ? snapshot.channels : [];
+    state.topicTabs = Array.isArray(snapshot.topicTabs) ? snapshot.topicTabs : [];
+    state.productTabs = Array.isArray(snapshot.productTabs) ? snapshot.productTabs : [];
+    state.productCategories = Array.isArray(snapshot.productCategories) ? snapshot.productCategories : [];
     state.hotWords = Array.isArray(snapshot.hotWords) ? snapshot.hotWords.filter((word) => typeof word === "string" && word) : [];
     state.hotResults = snapshot.hotResults && typeof snapshot.hotResults === "object" ? snapshot.hotResults : {};
     state.visibleCount = 8;

@@ -8,6 +8,8 @@ private struct FeedSnapshot: Encodable {
     let ranking: [FeedSnapshotItem]
     let pictures: [FeedSnapshotItem]
     let dyh: [FeedSnapshotItem]
+    let questions: [FeedSnapshotItem]
+    let reviews: [FeedSnapshotItem]
     let apps: [CatalogSnapshotItem]
     let channels: [ChannelSnapshotItem]
     let hotWords: [String]
@@ -88,6 +90,14 @@ private enum WebFeedExporter {
             try await API.dyhSubscribe(page: 1)
         }
         let dyh = feedItems(from: dyhRows)
+        let questionRows = await optionalRows("问答") {
+            try await API.pageFeed(pageName: "V9_HOME_TAB_WENDA", page: 1)
+        }
+        let questions = feedItems(from: questionRows)
+        let reviewRows = await optionalRows("数码评测") {
+            try await API.reviewFeeds(page: 1)
+        }
+        let reviews = feedItems(from: reviewRows)
 
         var apps: [CatalogSnapshotItem] = []
         for type in 1...2 {
@@ -164,6 +174,8 @@ private enum WebFeedExporter {
             ranking: ranking,
             pictures: pictures,
             dyh: dyh,
+            questions: questions,
+            reviews: reviews,
             apps: apps,
             channels: channels,
             hotWords: hotWords,

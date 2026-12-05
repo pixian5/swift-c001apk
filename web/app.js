@@ -5,6 +5,8 @@ const pageCopy = {
   apps: ["应用与游戏", "发现酷安公开应用与游戏推荐。"],
   pictures: ["酷图", "浏览酷安公开图片动态。"],
   dyh: ["看看号", "浏览酷安公开看看号内容。"],
+  questions: ["酷安问答", "浏览公开问题与社区问答动态。"],
+  reviews: ["数码评测", "浏览公开数码评测动态。"],
   discover: ["发现", "浏览发现频道，或搜索已同步的动态与应用。"],
   following: ["关注动态", "关注流需要登录酷安账号，网页端暂不提供账号登录。"],
   favorites: ["我的收藏", "收藏内容仅保存在当前浏览器中。"],
@@ -254,7 +256,7 @@ async function loadFeed() {
     if (!Array.isArray(snapshot.home) || snapshot.home.length === 0 || !snapshot.updatedAt) {
       throw new Error("暂时没有可展示的公开动态");
     }
-    state.feeds = Object.fromEntries(["home", "headline", "ranking", "pictures", "dyh"].map((key) => [
+    state.feeds = Object.fromEntries(["home", "headline", "ranking", "pictures", "dyh", "questions", "reviews"].map((key) => [
       key,
       (Array.isArray(snapshot[key]) ? snapshot[key] : []).filter((item) => item && item.id && item.url)
     ]));

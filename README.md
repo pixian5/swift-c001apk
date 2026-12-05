@@ -30,7 +30,7 @@
 python3 -m http.server 8080 --directory web
 ```
 
-然后访问 <http://localhost:8080>。网页定时同步酷安公开首页、头条、热榜、酷图、看看号、应用和游戏推荐、发现频道、话题与数码分类及品牌入口、热搜词，并缓存前 5 个热搜词对应的真实搜索结果；其他关键词在已同步内容中搜索。可浏览动态和应用详情入口、分享原帖，并在本地收藏。静态快照每小时由 GitHub Actions 更新。本地预览需要先运行 `swift run --package-path Packages/CoolapkKit WebFeedExporter --output web/live-feed.json` 生成数据快照。
+然后访问 <http://localhost:8080>。网页定时同步酷安公开首页、头条、热榜、酷图、看看号、问答、数码评测、应用和游戏推荐、发现频道、话题与数码分类及品牌入口、热搜词，并缓存前 5 个热搜词对应的真实搜索结果；其他关键词在已同步内容中搜索。可浏览动态和应用详情入口、分享原帖，并在本地收藏。静态快照每小时由 GitHub Actions 更新。本地预览需要先运行 `swift run --package-path Packages/CoolapkKit WebFeedExporter --output web/live-feed.json` 生成数据快照。
 
 此站使用 GitHub Pages 静态托管，搜索仅检索最近同步的公开内容；详情链接打开酷安原站。关注流、账号登录、个人资料、私信、通知，以及发帖、点赞、评论等账号操作尚未接入。要安全提供这些能力，需要独立的服务端和账号授权流程；不能将酷安会话凭据放在公开静态网页或快照中。
 
